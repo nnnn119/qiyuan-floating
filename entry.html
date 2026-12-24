@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><title>起源大陆 · 冒险手札</title>
+<style id="qy-start">body{margin:0;background:transparent}#seal{position:absolute;right:12px;top:16%;padding:9px 12px;border:1px solid #dcb878;border-radius:20px;background:#20271e;color:#ffe0a1;font-size:13px;cursor:pointer;touch-action:none}</style>
+</head><body>
+<div id="tide" data-huohu-floating><button type="button" id="seal" data-huohu-draggable disabled>旅札 · 载入中</button></div>
+<script>
+(()=>{
+ const repo="nnnn119/qiyuan-floating",ref="main";
+ const sources=[`https://raw.githubusercontent.com/${repo}/${ref}/floating.html`,`https://cdn.jsdelivr.net/gh/${repo}@${ref}/floating.html`];
+ const root=document.getElementById("tide"),btn=document.getElementById("seal"),style=document.getElementById("qy-start");
+ async function read(url){
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),8500);
+  try{
+   const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-cache",signal:c.signal});
+   if(!r.ok)throw Error("HTTP "+r.status);
+   const doc=new DOMParser().parseFromString(await r.text(),"text/html"),get=id=>doc.getElementById(id);
+   if(["tide","seal","field","qy-css","qy-app","a15nav"].every(get))return get;
+   throw Error("文件不完整");
+  }finally{clearTimeout(timer)}
+ }
+ async function load(){
+  btn.disabled=true;btn.textContent="旅札 · 载入中";
+  let get;
+  for(const url of sources){
+   try{get=await read(url);break}catch(e){console.warn("旅札加载失败",e.message)}
+  }
+  if(!get){btn.textContent="旅札 · 点击重试";btn.disabled=false;return}
+  if(!root.isConnected)return;
+  const newBtn=get("seal"),script=document.createElement("script");
+  btn.onclick=null;btn.disabled=false;btn.setAttribute("aria-label","打开冒险手札");
+  btn.replaceChildren(...newBtn.childNodes);newBtn.replaceWith(btn);
+  style.textContent=get("qy-css").textContent;
+  root.replaceChildren(...get("tide").childNodes);
+  script.textContent=get("qy-app").textContent;
+  document.body.append(script);script.remove();
+  if(!root.hasAttribute("data-qy-ready")){
+   style.textContent="body{margin:0}#seal{background:#24291e;color:#ffe1a5;border-radius:12px;padding:8px}";
+   btn.textContent="旅札启动失败 · 请刷新";root.replaceChildren(btn);
+  }
+ }
+ btn.onclick=load;load();
+})();
+</script></body></html>
