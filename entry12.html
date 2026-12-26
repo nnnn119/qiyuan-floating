@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><title>起源大陆 · 冒险手札</title>
+<style id="qy-start"></style>
+<style>
+body{margin:0;background:transparent}
+#tide #dock[data-boot],#tide #dock[data-wait]:not([hidden]){display:grid!important;position:absolute;right:11px;top:16%;width:max-content;max-width:88%;z-index:8;justify-items:end;padding:3px}
+#tide #dock[data-boot] #seal,#tide #dock[data-wait] #seal{display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:column;background:radial-gradient(ellipse at top,#304861,#171b2b 56%,#090e19);border:1px solid #e8c883;border-radius:27px 27px 10px 10px;box-shadow:inset 0 0 0 2px #101522,inset 0 0 0 3px #bda06e66,0 4px 12px #050b2255;color:#ffdf9d;font:600 12px/1.4 system-ui;padding:6px 7px 9px;min-width:54px;min-height:65px;touch-action:none;cursor:pointer}
+#tide #dock[data-boot] #seal svg{height:36px;width:36px}
+#tide #dock[data-wait] #seal .mini4,#tide #dock[data-wait] #skval{display:none!important}
+#tide #dock[data-wait] #seal:after{content:'旅札';font:600 12px/1.4 system-ui;position:static;width:auto;height:auto;border:none;background:none}
+#tide #boot111{position:absolute;top:12%;right:12px;box-sizing:border-box;max-height:74%;width:318px;max-width:calc(100% - 24px);overflow:auto;border:1px solid #ba9b61;border-radius:13px;padding:14px 15px 12px;color:#f3e7cf;background:linear-gradient(145deg,#1a2d47,#0a1122);z-index:5000;font:14px/1.6 system-ui;box-shadow:0 5px 25px #03121b44}
+#tide #boot111[hidden]{display:none!important}
+#boot111 header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#boot111 header b{color:#ffdb91;font:600 17px Georgia,serif;letter-spacing:2px}
+#tide #boot111 button{background:none;color:#ffe0a1;font-size:14px;min-height:36px;padding:4px 9px;border:1px solid #b6a37388;border-radius:6px;cursor:pointer}
+#boot111 p{margin:7px 0 12px;color:#e6edf9;font:14px/1.55 system-ui;overflow-wrap:anywhere}
+#tide #boot111 #state111{border-top:1px solid #d7bd8244;padding-top:9px;color:#b8d2e7;font:13px/1.5 system-ui}
+#tide #boot111 small{font:11px/1.6 system-ui;color:#c4bda9;float:right;padding-top:9px}
+
+#tide #quick12{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:5px}
+#tide #quick12 [aria-selected=true]{color:#fff3c3;background:linear-gradient(#304a64,#1c334d);border-color:#e3bd78}
+#tide #quick12 button{padding:3px 0;min-height:39px;font:14px serif}
+#tide #read12{min-height:68px;overflow:auto;max-height:24vh;line-height:1.6;color:#dce9fd;padding-block:9px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#tide #quick12[hidden],#tide #read12[hidden],#tide #boot111 [hidden]{display:none!important}
+#tide #read12 span{display:block;padding:3px 0}
+#tide #read12 b{color:#f6dfb4;display:inline-block;margin-right:9px;font-weight:400}
+#tide #read12 i{display:block;width:100%;height:3px;background:#42556f;margin:3px 0 2px}
+#tide #read12 em{display:block;height:100%;background:linear-gradient(90deg,#43958b,#a6f6bd)}
+#tide #read12 span+span em{background:linear-gradient(90deg,#4175aa,#b4eaff)}
+#tide #boot111 #state111{margin:0;padding-top:8px}
+#tide #boot111 #again111{margin-top:7px}
+</style></head><body>
+<div id="tide" data-huohu-floating>
+<div id="dock" data-boot><button id="seal" type="button" data-huohu-draggable aria-label="打开冒险手札"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#15223a" stroke="#e1c17e"/><circle cx="20" cy="20" r="13" fill="none" stroke="#bfa574" stroke-dasharray="1 3"/><path d="M20 1 24 16 39 20 24 24 20 39 16 24 1 20 16 16Z" fill="#ffe3a1"/><path d="M20 14 26 20 20 26 14 20Z" fill="#376478" stroke="#fff0b9"/></svg><span id="mark111">旅札</span></button></div>
+<aside id="boot111" hidden role="dialog" aria-label="冒险手札速览"><header><b>冒险手札</b><button type="button" id="shut111">收起</button></header><p id="who111"></p><div id="quick12" hidden role="tablist"><button role="tab" type="button">状态</button><button role="tab" type="button">行囊</button><button role="tab" type="button">委托</button></div><div id="read12" hidden role="tabpanel"></div><p id="state111"  role="status"></p><small id="ver111">V12</small><button type="button" id="again111">重新连接</button></aside>
+</div>
+<script>
+(function(){
+ 'use strict';
+ var tag='6661d98ac91616',file='m12-8b510360b7e662.js',hash='sha256-i1EDYLfmYm3v7IgDv0tQFSRtYvid1U3EJD3kZh7m54U=',old='6ba44deffb39a8';
+ var github='https://raw.githubusercontent.com/nnnn119/qiyuan-floating/main/';
+ var cdn='https://cdn.jsdelivr.net/gh/nnnn119/qiyuan-floating@main/';
+ var fast='https://fastly.jsdelivr.net/gh/nnnn119/qiyuan-floating@main/';
+ var previous='m11-ef4a2ae91f210b.js',oldSri='sha256-70oq6R8hC+IlWgVVn0FWggA/Cn0TjF8wtudnKTLdioI=';
+ var get=function(id){return document.getElementById(id)},root=get('tide'),dock=get('dock'),seal=get('seal'),info=get('boot111'),again=get('again111');
+ var run=0,tries=0,busy=false,mounted=false,failed=false,pending=null,active=[],jobs=[],later=0,clock=0,started=Date.now(),channel='',reason='',wants=false;
+ function mobile(){return window.huohu}
+ function available(){
+  var a=mobile();if(!a)return false;
+  try{return !!(a.state||a.stateReady||a.subscribeState||a.storage)}catch(_){return false}
+ }
+ function clear(){
+  jobs.forEach(clearTimeout);jobs=[];
+  active.forEach(function(x){try{x.abort()}catch(_){}});active=[];
+ }
+ function after(ms,fn){jobs.push(setTimeout(fn,ms))}
+
+ var tab12=0,last12='';
+ function glance(h,j,k){
+  var tabs=get('quick12'),panel=get('read12'),rows=[];
+  tabs.hidden=panel.hidden=!(h.name||h.hp!=null||j.地点);
+  if(tabs.hidden)return;
+  for(var i=0;i<3;i++)tabs.children[i].setAttribute('aria-selected',String(tab12===i));
+  function add(label,value,max){
+   if(value==null||value==='')return;
+   if(Array.isArray(value))value=value.map(function(x){return x&&typeof x==='object'?x.name||x.名称||x.title||x.标题||'':x}).filter(Boolean).join('、');
+   if(value!==''&&typeof value!=='object')rows.push([label,String(value).slice(0,185),Number(max)||0])
+  }
+  if(!tab12){
+   add('生命',h.hp,h.maxHp);add('魔力',h.mp,h.maxMp);
+   add('经验',h.exp,h.nextExp);add('武器',h.weapon||j.主手);add('状态',j.伤势||j.负面状态);add('招式',k.skills);
+  }else if(tab12===1){
+   (Array.isArray(k.items)?k.items:[]).slice(0,35).forEach(function(a){
+    if(a&&typeof a==='object')add(a.name||a.名称||'物品',a.count!=null?'× '+a.count:a.数量!=null?'× '+a.数量:a.desc||a.描述||'随身携带');else add('物品',a)
+   });add('药剂与干粮',j.药剂与干粮);add('素材',j.素材与古物);add('负重',j.负重)
+  }else{add('委托',j.当前委托);add('进度',j.进度);add('目标',j.近期目标);add('悬赏',j.悬赏);add('周边',j.附近地标);add('路线',j.可行路线)}
+  var sig=JSON.stringify([tab12,rows]);
+  if(sig===last12)return;last12=sig;
+  panel.textContent=rows.length?'':'当前剧情还没有这项记录。';
+  rows.forEach(function(r){
+   var s=document.createElement('span'),b=document.createElement('b');b.textContent=r[0];s.appendChild(b);
+   s.appendChild(document.createTextNode(r[1]+(r[2]>0?' / '+r[2]:'')));
+   if(r[2]>0){var meter=document.createElement('i'),fill=document.createElement('em');
+    fill.style.width=Math.max(0,Math.min(100,Number(r[1])*100/r[2]))+'%';meter.appendChild(fill);s.appendChild(meter)}
+   panel.appendChild(s)
+  });panel.scrollTop=0
+ }
+ get('quick12').onclick=function(ev){var n=Array.prototype.indexOf.call(this.children,ev.target);if(n<0)return;tab12=n;wants=false;display()};
+ function display(){
+  var a=mobile(),text='',sub='',button='',first=get('mark111');
+  try{
+   var state=a&&a.state||{};if(typeof state==='string')state=JSON.parse(state);
+   state=state.variables&&state.variables.state||state.state||state;var h=state.hero||state.player||{},j=state.journal||{};
+   text=[h.name,h.level&&h.name?'Lv. '+h.level:'',h.job,j.地点].filter(Boolean).join(' · ');
+   if(!info.hidden)glance(h,j,state.kit||{});
+  }catch(_){}
+  if(failed){sub='界面未能启动，请重新进入本次对话。';reason='启动异常'}
+  else if(mounted&&dock.hasAttribute('data-wait')){
+   sub='正在等待读取角色资料。新冒险请先在开场选择角色，已有进度会自动同步。';button='同步资料'
+  }else if(mounted){sub='完整手札已就绪。';button='展开手札'}
+  else if(!available()){sub='等待火狐连接当前对话，接口就绪后会自动接入。';button='检查连接'}
+  else if(navigator.onLine===false){sub='网络已断开，恢复联网后会自动连接。';button='检查网络'}
+  else if(!busy){sub='暂时无法连接旅札服务，稍后会自动切换线路。';button='重新连接'}
+  else {sub=wants?'正在载入完整手札，稍后自动展开。':'正在载入完整手札，可继续查看速览。';button=''}
+  if(first)first.textContent=failed?'重开':!busy&&!pending&&tries?'重连':'旅札';
+  get('who111').textContent=String(text||'').slice(0,130);
+  get('who111').hidden=!text;
+  get('state111').textContent=sub;
+  get('ver111').textContent='V12 · '+(failed?'启动异常':mounted?(dock.hasAttribute('data-wait')?'等候资料':channel):!available()?'等待接口':reason||'加载中');
+  again.hidden=!button;again.textContent=button;
+ }
+ function close(){info.hidden=true;wants=false;tab12=0}
+ get('shut111').onclick=close;
+ function openWhenReady(){
+  if(mounted&&!failed&&!dock.hidden&&!dock.hasAttribute('data-wait')&&wants){
+   close();setTimeout(function(){if(!dock.hidden)seal.click()},0)
+  }
+ }
+ function tick(){
+  clearTimeout(clock);
+  if(!root.isConnected||failed)return;
+  if(pending&&available())install();
+  if(!info.hidden)display();
+  if(mounted){openWhenReady();return}
+  clock=setTimeout(tick,Date.now()-started<9000?160:1100)
+ }
+ function install(){
+  if(!pending||mounted||!available()||!root.isConnected)return;
+  var pack=pending,box=document.createElement('template');
+  box.innerHTML=pack.html;
+  var frag=box.content,d=frag.querySelector('#dock'),b=frag.querySelector('#seal');
+  if(!d||!b||!frag.querySelector('#a15nav')||!frag.querySelector('#turn'))return;
+  mounted=true;pending=null;clearTimeout(clock);
+  try{
+   get('qy-start').textContent=pack.css;
+   root.dataset.qyRelease=pack.version;
+   dock.setAttribute('data-wait','');
+   while(seal.firstChild)seal.firstChild.remove();
+   while(b.firstChild)seal.appendChild(b.firstChild);
+   b.remove();while(d.firstChild)dock.appendChild(d.firstChild);
+   d.remove();dock.removeAttribute('data-boot');
+   root.appendChild(frag);
+   pack.start();
+   if(!root.hasAttribute('data-qy-ready'))throw Error('start');
+   function sync(){
+    if(!info.hidden)display();
+    openWhenReady();
+   }
+   new MutationObserver(sync).observe(dock,{attributes:true,attributeFilter:['data-wait','hidden']});
+   sync()
+  }catch(_){failed=true;dock.hidden=false;dock.setAttribute('data-wait','');display()}
+ }
+ function accept(v,css,html,start){
+  if(mounted||pending||(v!==tag&&v!==old)||typeof start!=='function'||typeof css!=='string'||typeof html!=='string'||html.indexOf('id="a15nav"')<0)return;
+  pending={css:css,html:html,start:start,version:v===old?'11.1':'12.0'};
+  busy=false;channel=v===old?'兼容版':'在线';clearTimeout(later);clear();
+  delete window['__qy'+tag];delete window['__qy'+old];
+  tick()
+ }
+ window['__qy'+tag]=accept;window['__qy'+old]=accept;
+ function valid(n){return n===run&&busy&&!mounted&&!pending&&root.isConnected}
+ function viaScript(url,n,integrity,onFail){
+  if(!valid(n))return;
+  var e=document.createElement('script');
+  e.async=true;e.referrerPolicy='no-referrer';
+  if(integrity){e.crossOrigin='anonymous';e.integrity=integrity}
+  function remove(){e.onerror=null;e.onload=null;e.remove()}
+  e.onerror=function(){if(valid(n)){reason='切换线路';display();if(onFail)onFail()}remove()};e.onload=remove;
+  active.push({abort:remove});e.src=url;document.head.appendChild(e)
+ }
+ async function download(url,n,onFail){
+  if(!valid(n))return;
+  if(!window.fetch||!window.crypto||!crypto.subtle||!window.TextDecoder){if(onFail)onFail();return}
+  var ac=window.AbortController?new AbortController():null;
+  if(ac)active.push(ac);
+  try{
+   var response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:ac?ac.signal:undefined});
+   if(!valid(n)||!response.ok)return;
+   var data=await response.arrayBuffer();
+   if(!valid(n)||data.byteLength>1800000)return;
+   var sum=await crypto.subtle.digest('SHA-256',data);
+   if(!valid(n))return;
+   if('sha256-'+btoa(String.fromCharCode.apply(null,new Uint8Array(sum)))!==hash){reason='校验失败';display();return}
+   var s=document.createElement('script');s.textContent=new TextDecoder().decode(data);
+   document.body.appendChild(s);s.remove()
+  }catch(_){}finally{if(valid(n)&&onFail)onFail()}
+ }
+ function begin(){
+  if(!root.isConnected||failed||mounted||pending||busy)return;
+  clearTimeout(later);
+  if(navigator.onLine===false){display();return}
+  var n=++run;busy=true;tries++;started=Date.now();reason='正在连接';display();
+  var tried={};
+  function step(i){
+   if(!valid(n)||tried[i])return;tried[i]=true;
+   if(i===1)viaScript(cdn+file,n,hash,function(){step(2)});
+   if(i===2)download(github+file,n,function(){step(3)});
+   if(i===3)viaScript(fast+file,n,hash,function(){step(4)});
+   if(i===4)download(cdn+file,n);
+   if(i===5)viaScript(cdn+previous,n,oldSri)
+  }
+  step(1);
+  after(1650,function(){step(2)});
+  after(4500,function(){step(3)});
+  after(7900,function(){step(4)});
+  after(13200,function(){step(5)});
+  after(30000,function(){
+   if(!valid(n))return;
+   busy=false;clear();display();
+   later=setTimeout(begin,Math.min(60000,4000*Math.pow(2,Math.min(4,tries-1))))
+  })
+ }
+ function resume(){
+  if(document.hidden||failed)return;
+  if(!mounted&&!pending&&busy&&Date.now()-started>30000){busy=false;clear()}
+  if(!mounted&&!pending&&!busy)begin();
+  tick()
+ }
+ seal.addEventListener('click',function(ev){
+  if(mounted&&!failed)return;
+  ev.preventDefault();ev.stopImmediatePropagation();
+  wants=true;info.hidden=false;display();resume()
+ },true);
+ seal.addEventListener('click',function(){
+  if(mounted&&!failed&&dock.hasAttribute('data-wait')){wants=true;info.hidden=false;display()}
+ });
+ again.onclick=function(){
+  if(mounted){if(!failed){close();seal.click()}return}
+  resume()
+ };
+ function reconnect(){
+  if(busy&&!pending&&!mounted){busy=false;clear()}
+  resume()
+ }
+ window.addEventListener('online',reconnect);
+ window.addEventListener('pageshow',resume);
+ document.addEventListener('visibilitychange',resume);
+ begin();tick()
+})();
+</script></body></html>
