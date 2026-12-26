@@ -8,8 +8,8 @@
 <script>
 (()=>{
  const repo="nnnn119/qiyuan-floating",btn=document.getElementById("seal"),root=document.getElementById("tide"),style=document.getElementById("qy-start");
- const raw="https://raw.githubusercontent.com/"+repo+"/main/",cdn="https://cdn.jsdelivr.net/gh/"+repo+"@main/",fast="https://fastly.jsdelivr.net/gh/"+repo+"@main/";
- const nodes=["tide","seal","field","qy-css","qy-app","a15nav"],slot="qy.floating.92",canZip=typeof DecompressionStream==="function"&&typeof Response==="function";
+ const stable="461ef70216f99c20a1215d58b1d2080b47f398db",raw="https://raw.githubusercontent.com/"+repo+"/main/",cdn="https://cdn.jsdelivr.net/gh/"+repo+"@"+stable+"/",fast="https://fastly.jsdelivr.net/gh/"+repo+"@"+stable+"/";
+ const nodes=["tide","seal","field","qy-css","qy-app","a15nav"],slot="qy.floating.94",canZip=typeof DecompressionStream==="function"&&typeof Response==="function";
  let progress=false,ready=false,round=0,again=0;
  const delay=n=>new Promise(r=>setTimeout(r,n));
  async function parse(body,compressed){
@@ -21,6 +21,8 @@
   }
   const doc=new DOMParser().parseFromString(body,"text/html"),get=id=>doc.getElementById(id);
   if(!nodes.every(get)||!body.trim().endsWith('</html>')||!get('qy-app').textContent.includes('data-qy-ready'))throw Error("内容不全");
+  // 排除仍在代理缓存中的旧版入口内容。
+  if(!body.includes('function score94(')&&!body.includes('data-qy-release='))throw Error("等待新版");
   return get
  }
  async function begin(){
@@ -44,7 +46,7 @@
    const controller=new AbortController();jobs.push(controller);
    let timer=setTimeout(()=>controller.abort(),19000);
    try{
-    const r=await fetch(base+(zip?'travel.json':'floating.html'),{credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal,cache:round===1?'default':'reload'});
+    const r=await fetch(base+(zip?'travel.json':'floating.html'),{credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal,cache:base===raw?'no-cache':round===1?'default':'reload'});
     if(!r.ok)throw Error('HTTP '+r.status);
     const body=await r.text(),get=await parse(body,zip);
     if(session!==round)return;
@@ -52,7 +54,7 @@
     if(ready){try{localStorage.setItem(slot,(zip?'Z':'H')+body)}catch{}cache=null;for(let j of jobs)j.abort()}
    }catch(e){errors.push(e.name)}finally{clearTimeout(timer)}
   };
-  const jobs92=canZip?[load(cdn,true,0),load(raw,true,550),load(fast,true,2200),load(raw,false,5000)]:[load(raw,false,0),load(cdn,false,760),load(fast,false,2100)];
+  const jobs92=canZip?[load(raw,true,0),load(cdn,true,900),load(fast,true,2200),load(raw,false,5000)]:[load(raw,false,0),load(cdn,false,760),load(fast,false,2100)];
   if(cache)try{let get=await parse(cache.slice(1),cache[0]==='Z');await delay(480);if(!accepted)mount(get)}catch{cache=null}
   await Promise.allSettled(jobs92);progress=false;
   if(accepted||!root.isConnected)return;
