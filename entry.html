@@ -7,60 +7,77 @@
 <div id="tide" data-huohu-floating><button type="button" id="seal" data-huohu-draggable disabled>旅札 · 载入中</button></div>
 <script>
 (()=>{
- const repo="nnnn119/qiyuan-floating",btn=document.getElementById("seal"),root=document.getElementById("tide"),style=document.getElementById("qy-start");
- const stable="461ef70216f99c20a1215d58b1d2080b47f398db",raw="https://raw.githubusercontent.com/"+repo+"/main/",cdn="https://cdn.jsdelivr.net/gh/"+repo+"@"+stable+"/",fast="https://fastly.jsdelivr.net/gh/"+repo+"@"+stable+"/";
- const nodes=["tide","seal","field","qy-css","qy-app","a15nav"],slot="qy.floating.94",canZip=typeof DecompressionStream==="function"&&typeof Response==="function";
- let progress=false,ready=false,round=0,again=0;
- const delay=n=>new Promise(r=>setTimeout(r,n));
- async function parse(body,compressed){
+ const repo='nnnn119/qiyuan-floating',root=document.getElementById('tide'),btn=document.getElementById('seal'),css=document.getElementById('qy-start');
+ const sources=['https://raw.githubusercontent.com/'+repo+'/main/','https://cdn.jsdelivr.net/gh/'+repo+'@main/','https://fastly.jsdelivr.net/gh/'+repo+'@main/'];
+ const slot='qy.floating.100',digest='676505f346c842d85deaaa7590170a9b6f77c6ce6f7c644243c560148a3e8fc8',zip=typeof DecompressionStream==='function';
+ let done=false,progress=false,session=0,requests=[];
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ async function parse(raw,compressed,local=false){
+  if(raw.length>4800000)throw Error('文件太大');
+  let body=raw;
   if(compressed){
-   const info=JSON.parse(body);
-   if(info.format!=='qy92'||info.data.length>4000000)throw Error("版本");
-   const stream=new Response(Uint8Array.from(atob(info.data),c=>c.charCodeAt(0))).body.pipeThrough(new DecompressionStream("gzip"));
+   const o=JSON.parse(raw);
+   if(o.format!=='qy92'||typeof o.data!=='string'||o.data.length>4500000||!zip)throw Error('请选择 floating.html');
+   const stream=new Response(Uint8Array.from(atob(o.data),c=>c.charCodeAt(0))).body.pipeThrough(new DecompressionStream('gzip'));
    body=await new Response(stream).text()
   }
-  const doc=new DOMParser().parseFromString(body,"text/html"),get=id=>doc.getElementById(id);
-  if(!nodes.every(get)||!body.trim().endsWith('</html>')||!get('qy-app').textContent.includes('data-qy-ready'))throw Error("内容不全");
-  // 排除仍在代理缓存中的旧版入口内容。
-  if(!body.includes('function score94(')&&!body.includes('data-qy-release='))throw Error("等待新版");
+  body=body.replace(/\r\n/g,'\n');
+  if(window.crypto?.subtle){
+   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body)));
+   if(Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')!==digest)throw Error('请选择配套的 V10 文件')
+  }else if(local)throw Error('请用 HTTPS 打开');
+  const d=new DOMParser().parseFromString(body,'text/html'),get=id=>d.getElementById(id);
+  if(!['tide','seal','field','qy-css','qy-app','a15nav'].every(get)||get('tide').dataset.qyRelease!=='10.0'||!body.trim().endsWith('</html>')||!get('qy-app').textContent.includes('data-qy-ready'))throw Error('版本不符');
   return get
  }
- async function begin(){
-  if(ready||progress||!root.isConnected)return;
-  progress=true;clearTimeout(again);btn.disabled=true;btn.textContent="旅札 · 载入中";
-  const jobs=[],session=++round;let accepted=false,cache,errors=[];
-  try{cache=localStorage.getItem(slot)}catch{}
-  function mount(get){
-   if(accepted||!root.isConnected||session!==round)return;
-   accepted=true;
-   const newBtn=get('seal'),script=document.createElement("script");
-   btn.disabled=false;btn.onclick=null;btn.setAttribute("aria-label","打开冒险手札");
-   btn.replaceChildren(...newBtn.childNodes);newBtn.replaceWith(btn);
-   style.textContent=get("qy-css").textContent;root.replaceChildren(...get("tide").childNodes);
-   script.textContent=get("qy-app").textContent;document.body.appendChild(script);script.remove();
-   ready=root.hasAttribute("data-qy-ready");
-   if(!ready){try{localStorage.removeItem(slot)}catch{}root.replaceChildren(btn);btn.textContent="旅札 · 重新打开";btn.onclick=()=>location.reload()}
+ function mount(get){
+  if(done||!root.isConnected)return;
+  done=true;for(const c of requests)c.abort();
+  const b=get('seal'),js=document.createElement('script');
+  btn.disabled=false;btn.onclick=null;btn.setAttribute('aria-label','打开冒险手札');
+  btn.replaceChildren(...b.childNodes);b.replaceWith(btn);
+  css.textContent=get('qy-css').textContent;root.dataset.qyRelease='10.0';
+  root.replaceChildren(...get('tide').childNodes);
+  js.textContent=get('qy-app').textContent;document.body.appendChild(js);js.remove();
+  if(!root.hasAttribute('data-qy-ready')){
+   try{localStorage.removeItem(slot)}catch{}
+   root.replaceChildren(btn);btn.textContent='旅札 · 重新打开';btn.onclick=()=>location.reload()
   }
-  const load=async(base,zip,ms)=>{
-   if(ms)await delay(ms);if(session!==round||accepted&&!cache)return;
-   const controller=new AbortController();jobs.push(controller);
-   let timer=setTimeout(()=>controller.abort(),19000);
-   try{
-    const r=await fetch(base+(zip?'travel.json':'floating.html'),{credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal,cache:base===raw?'no-cache':round===1?'default':'reload'});
-    if(!r.ok)throw Error('HTTP '+r.status);
-    const body=await r.text(),get=await parse(body,zip);
-    if(session!==round)return;
-    if(!accepted)mount(get);
-    if(ready){try{localStorage.setItem(slot,(zip?'Z':'H')+body)}catch{}cache=null;for(let j of jobs)j.abort()}
-   }catch(e){errors.push(e.name)}finally{clearTimeout(timer)}
-  };
-  const jobs92=canZip?[load(raw,true,0),load(cdn,true,900),load(fast,true,2200),load(raw,false,5000)]:[load(raw,false,0),load(cdn,false,760),load(fast,false,2100)];
-  if(cache)try{let get=await parse(cache.slice(1),cache[0]==='Z');await delay(480);if(!accepted)mount(get)}catch{cache=null}
-  await Promise.allSettled(jobs92);progress=false;
-  if(accepted||!root.isConnected)return;
-  btn.disabled=false;btn.textContent=navigator.onLine===false?"旅札 · 等待联网":"旅札 · 点击重试";
-  if(round<3)again=setTimeout(begin,3200*round)
  }
- btn.onclick=begin;window.addEventListener("online",begin);window.addEventListener("pageshow",e=>{if(e.persisted)begin()});begin()
+ async function accept(body,z,id,manual=false){
+  const get=await parse(body,z,manual);
+  if(done||id!==session)return;
+  mount(get);if(root.hasAttribute('data-qy-ready'))try{localStorage.setItem(slot,(z?'Z':'H')+body)}catch{try{for(const key of ['qy.floating.92','qy.floating.93','qy.floating.94'])localStorage.removeItem(key);localStorage.setItem(slot,(z?'Z':'H')+body)}catch{}}
+ }
+ function choose(){
+  const input=document.createElement('input');input.type='file';input.accept='.html,.json';input.hidden=true;
+  root.append(input);
+  input.onchange=async()=>{
+   const file=input.files[0];input.remove();if(!file||done)return;
+   btn.disabled=true;
+   try{if(file.size>4800000)throw Error('请选择 floating.html');await accept(await file.text(),/\.json$/i.test(file.name),session,true)}
+   catch(e){btn.textContent='旅札 · '+(e.message==='请用 HTTPS 打开'?e.message:'请选择 V10 的 floating.html');btn.disabled=false}
+  };input.oncancel=()=>input.remove();input.click()
+ }
+ async function begin(){
+  if(done||progress||!root.isConnected)return;
+  progress=true;const id=++session;requests=[];
+  btn.disabled=true;btn.textContent='旅札 · 载入中';
+  try{const stored=localStorage.getItem(slot);if(stored)mount(await parse(stored.slice(1),stored[0]==='Z',true))}catch{}
+  if(done)return;
+  async function load(base,z,ms){
+   if(ms)await wait(ms);if(done||id!==session)return;
+   const c=new AbortController();requests.push(c);const timeout=setTimeout(()=>c.abort(),9400);
+   try{
+    const res=await fetch(base+(z?'travel.json':'floating.html'),{credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal,cache:'no-cache'});
+    if(!res.ok||done)return;await accept(await res.text(),z,id)
+   }finally{clearTimeout(timeout)}
+  }
+  const jobs=sources.map((u,i)=>load(u,zip,i*600));if(zip)jobs.push(load(sources[0],false,1450));
+  await Promise.allSettled(jobs);progress=false;
+  if(done||!root.isConnected)return;
+  btn.disabled=false;btn.textContent='旅札 · 载入本地 V10';btn.onclick=choose;btn.title='选择发布包里的 floating.html，重新联网时也会自动重试'
+ }
+ window.addEventListener('online',begin);window.addEventListener('pageshow',e=>{if(e.persisted)begin()});begin()
 })();
 </script></body></html>
