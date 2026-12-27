@@ -16,7 +16,7 @@ body{margin:0;background:transparent}
 <script>
 (function(){
 'use strict';
-const tag='0acf5146840465',file='m18-19ec2ecdf18888.js',hash='sha256-GewuzfGIiJZjpmPwg96K5l2nFpdLRrrK8s6pjIDmkQ0=',rev='6e6d10e57900ab8d226d3fc3defad5a28a94f8ae',repo='nnnn119/qiyuan-floating';
+const tag='5a5631cde9c0bf',file='m19-0be0a4a8a349b5.js',hash='sha256-C+CkqKNJtXVkJnH36ERCp/EVmVJeITSlD80Ee0yxyPs=',rev='bb7f6294f5054db5b2f5ca2d4aec53194217d69a',repo='nnnn119/qiyuan-floating';
 const get=id=>document.getElementById(id),root=get('tide'),dock=get('dock'),seal=get('seal'),msg=get('mark111');
 const cdn='https://cdn.jsdelivr.net/gh/'+repo+'@',raw='https://raw.githubusercontent.com/'+repo+'/';
 let started=0,run=0,pack,inlineFailed=false,ready=false,tapped=false,busy=false,ctrl;
@@ -31,7 +31,7 @@ function wait(){
   get('qy-start').textContent=pack.css;
   dock.setAttribute('data-wait','');
   seal.innerHTML=b.innerHTML;b.remove();while(d.firstChild)dock.appendChild(d.firstChild);
-  dock.removeAttribute('data-boot');root.appendChild(frag);root.dataset.qyRelease='17.1';root.dataset.media17=rev;
+  dock.removeAttribute('data-boot');root.appendChild(frag);root.dataset.qyRelease='17.2';root.dataset.media17=rev;
   pack.start();pack=null;
   if(!root.hasAttribute('data-qy-ready'))throw Error();
   if(tapped){
