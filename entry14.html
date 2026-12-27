@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><title>起源大陆 · 冒险手札</title>
+<style id="qy-start"></style>
+<style>
+body{margin:0;background:transparent}
+#tide #dock[data-boot],#tide #dock[data-wait]:not([hidden]){display:grid!important;position:absolute;right:11px;top:16%;width:max-content;max-width:88%;z-index:8;justify-items:end;padding:3px}
+#tide #dock[data-boot] #seal,#tide #dock[data-wait] #seal{display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:column;background:radial-gradient(ellipse at top,#304861,#171b2b 56%,#090e19);border:1px solid #e8c883;border-radius:27px 27px 10px 10px;box-shadow:inset 0 0 0 2px #101522,inset 0 0 0 3px #bda06e66,0 4px 12px #050b2255;color:#ffdf9d;font:600 12px/1.4 system-ui;padding:6px 7px 9px;min-width:54px;min-height:65px;touch-action:none;cursor:pointer}
+#tide #dock[data-boot] #seal svg{height:36px;width:36px}
+</style></head><body>
+<div id="tide" data-huohu-floating>
+<div id="dock" data-boot><button id="seal" type="button" data-huohu-draggable aria-label="打开冒险手札"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#15223a" stroke="#e1c17e"/><circle cx="20" cy="20" r="13" fill="none" stroke="#bfa574" stroke-dasharray="1 3"/><path d="M20 1 24 16 39 20 24 24 20 39 16 24 1 20 16 16Z" fill="#ffe3a1"/><path d="M20 14 26 20 20 26 14 20Z" fill="#376478" stroke="#fff0b9"/></svg><span id="mark111">旅札</span></button></div>
+</div>
+<script>
+(function(){
+'use strict';
+const tag='b6e10500a24de6',file='m14-6f6eba449fa661.js',hash='sha256-b266RJ+mYQv3ezQnut69sZ2AprCS08Ldu4uVxn5Sno8=',rev='bf3032a2f2b222c5ab54efdfcb395562b6fce18f',repo='nnnn119/qiyuan-floating';
+const get=id=>document.getElementById(id),root=get('tide'),dock=get('dock'),seal=get('seal'),msg=get('mark111');
+const cdn='https://cdn.jsdelivr.net/gh/'+repo+'@',raw='https://raw.githubusercontent.com/'+repo+'/';
+let run=0,pack,ready=false,tapped=false,busy=false,ctrl;
+function wait(){
+ if(ready||!root.isConnected||!pack)return;
+ let h;try{h=window.huohu;if(!h||!(h.state||h.storage||h.stateReady||h.subscribeState))h=null}catch(_){h=null}
+ if(!h){msg.textContent='待接入';seal.title='请在火狐角色卡中使用';setTimeout(wait,500);return}
+ ready=true;
+ try{
+  const t=document.createElement('template');t.innerHTML=pack.html;
+  const frag=t.content,d=frag.querySelector('#dock'),b=d.querySelector('#seal');
+  get('qy-start').textContent=pack.css;
+  dock.setAttribute('data-wait','');
+  seal.innerHTML=b.innerHTML;b.remove();while(d.firstChild)dock.appendChild(d.firstChild);
+  dock.removeAttribute('data-boot');root.appendChild(frag);root.dataset.qyRelease='14.0';
+  pack.start();pack=null;
+  if(!root.hasAttribute('data-qy-ready'))throw Error();
+  if(tapped){
+   const open=()=>{if(!root.isConnected)return;if(dock.hidden||dock.hasAttribute('data-wait'))return setTimeout(open,300);if(get('atlas15').hidden&&get('turn').hidden)seal.click()};
+   open()
+  }
+ }catch(_){dock.hidden=false;seal.innerText='请重开';seal.title='加载异常，请重开会话'}
+}
+window['__qy'+tag]=function(id,css,html,start){
+ if(id!==tag||ready||pack||!root.isConnected)return;
+ pack={css,html,start};ctrl?.abort();wait()
+};
+async function fetchRaw(url){
+ if(!window.crypto?.subtle)return;
+ try{
+  const r=await fetch(url,{credentials:'omit',signal:ctrl?.signal,referrerPolicy:'no-referrer'});
+  if(!r.ok||pack||ready)return;
+  const buf=await r.arrayBuffer(),v=await crypto.subtle.digest('SHA-256',buf);
+  if('sha256-'+btoa(String.fromCharCode(...new Uint8Array(v)))!==hash||pack||ready)return;
+  const s=document.createElement('script');s.textContent=new TextDecoder().decode(buf);document.head.appendChild(s);s.remove()
+ }catch(_){}
+}
+function launch(){
+ if(busy||pack||ready||!root.isConnected)return;
+ busy=true;let i=++run;
+ msg.innerText='启程';seal.title='正在载入冒险手札';
+ ctrl?.abort();ctrl=window.AbortController?new AbortController():null;
+ const sources=[cdn+rev,raw+rev,'https://fastly.jsdelivr.net/gh/'+repo+'@'+rev,cdn+'main'];
+ let n=0;
+ function next(){
+  if(i!==run||pack||ready||!root.isConnected||n>=sources.length)return;
+  const base=sources[n++],url=base+'/'+file;
+  let moved=false;
+  const retry=()=>{if(!moved){moved=true;next()}};
+  setTimeout(retry,n===1?2600:4500);
+  if(base.startsWith(raw))return fetchRaw(url).then(retry);
+  const s=document.createElement('script');s.crossOrigin='anonymous';s.integrity=hash;s.referrerPolicy='no-referrer';s.src=url;
+  s.onload=s.onerror=()=>{s.remove();retry()};document.head.appendChild(s)
+ }
+ next();
+ setTimeout(()=>{if(i===run&&!pack&&!ready){busy=false;msg.innerText='重试';seal.title='连接超时，点击重试'}},17500)
+}
+seal.addEventListener('click',()=>{if(!ready){tapped=true;if(!busy)launch();else if(!pack)msg.innerText='载入中'}});
+window.addEventListener('online',launch);launch()
+})();
+</script></body></html>
